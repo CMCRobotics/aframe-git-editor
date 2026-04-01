@@ -1,0 +1,14 @@
+{
+  "name": "aframe-git-editor",
+  "version": "1.0.0",
+  "description": "Create Template for A-Frame project with Bun watcher persistence",
+  "scripts": {
+    "dev": "bun run server.ts",
+    "compile": "bun build server.ts --compile --outfile aframe-watcher-server"
+  },
+  "dependencies": {
+    "aframe": "1.7.1",
+    "aframe-inspector": "github:CMCRobotics/aframe-inspector",
+    "aframe-watcher-bun": "github:CMCRobotics/aframe-watcher-bun"
+  }
+}
