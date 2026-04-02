@@ -15,7 +15,7 @@ const port = parseInt(process.env.PORT || "3000");
 
 const PROJECT_DIR = process.env.PROJECT_DIR || "project";
 const GIT_TEMPLATE_REPO = process.env.GIT_TEMPLATE_REPO || "https://github.com/bcopy/my-wonderland";
-const GIT_TEMPLATE_BRANCH = process.env.GIT_TEMPLATE_BRANCH || "glitch";
+const GIT_TEMPLATE_BRANCH = process.env.GIT_TEMPLATE_BRANCH || "aframe-git-editor";
 const GIT_REMOTE_URL = process.env.GIT_REMOTE_URL;
 const GIT_AUTH_TOKEN = process.env.GIT_AUTH_TOKEN;
 
