@@ -1,14 +1,17 @@
-# A-Frame Bun Watcher Template
+# A-Frame Git Editor
 
-This is a standalone template for creating A-Frame projects with Bun persistence support. It uses `aframe-watcher-bun` to save changes made in the A-Frame Inspector directly back to your `index.html` file.
+![A-Frame](https://upload.wikimedia.org/wikipedia/commons/9/92/A-Frame_logo.png)
+
+This editor combines A-Frame Inspector, A-Frame Watcher and a git client.
+
+It uses [aframe-watcher-bun](/cmcrobotics/aframe-watcher-bun) to save changes made in the A-Frame Inspector directly back to your HTML files, provided your A-Frame elements carry a unique, valid DOM id.
 
 ## Quick Start
 
-You can use this template with `bun create`:
+Clone this repository, then run :
 
 ```bash
-bun create aframe-watcher my-vr-project
-cd my-vr-project
+bun install
 bun dev
 ```
 
@@ -32,9 +35,9 @@ bun dev
 Bun can compile the application into a standalone, self-contained executable :
 
 ```bash
-bun compile
+bun run compile
 ```
 
-will produce an executable ``aframe-watcher-server`` that you can run without installing Bun.
+will produce an executable ``aframe-git-editor`` linux amd64 binary that you can run without installing Bun.
 
 Consult [Bun's upstream documentation](https://bun.com/docs/bundler/executables) for more details.
