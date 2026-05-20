@@ -2,3 +2,9 @@ node_modules/
 project/
 
 aframe-git-editor
+
+# Test artifacts
+test-project/
+repos/
+live/
+test-data/
