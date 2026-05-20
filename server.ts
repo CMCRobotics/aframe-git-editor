@@ -18,6 +18,7 @@ const GIT_TEMPLATE_REPO = process.env.GIT_TEMPLATE_REPO || "https://github.com/b
 const GIT_TEMPLATE_BRANCH = process.env.GIT_TEMPLATE_BRANCH || "aframe-git-editor";
 const GIT_REMOTE_URL = process.env.GIT_REMOTE_URL;
 const GIT_AUTH_TOKEN = process.env.GIT_AUTH_TOKEN;
+const SAVE_AUTH_REQUIRED = (process.env.SAVE_AUTH_REQUIRED || "false") === "true";
 
 // Path resolution: CLI arg > ENV > Default ./index.html
 const cliPath = process.argv[2];
@@ -66,9 +67,9 @@ if (!projectDirExists || projectDirIsEmpty) {
 console.log(`[${projectName}] Starting A-Frame Bun Watcher on http://localhost:${port}...`);
 console.log(`[${projectName}] Targeting file: ${examplePath}`);
 
-const server = Bun.serve({
+export const serverOptions = {
   port,
-  async fetch(req) {
+  async fetch(req: Request) {
     const url = new URL(req.url);
 
     // 1. Serve static files from the PROJECT_DIR
@@ -106,6 +107,18 @@ const server = Bun.serve({
     if (req.method === "POST" && url.pathname === "/save") {
       console.log("Triggering save...");
       try {
+        // Authentication check (Optional based on AUTH_REQUIRED)
+        if (SAVE_AUTH_REQUIRED && GIT_AUTH_TOKEN) {
+          const authHeader = req.headers.get("authorization");
+          const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
+          if (token !== GIT_AUTH_TOKEN) {
+            return new Response("Unauthorized", { 
+              status: 401,
+              headers: { "Access-Control-Allow-Origin": "*" }
+            });
+          }
+        }
+
         const changes = (await req.json()) as Changes;
         console.log("Syncing save...");
         sync(changes, [examplePath]);
@@ -114,6 +127,10 @@ const server = Bun.serve({
         // Commit changes to Git
         if (GIT_REMOTE_URL && GIT_AUTH_TOKEN) {
           const git = simpleGit(PROJECT_DIR);
+          
+          // Securely provide token via extraHeader to avoid cleartext in URL
+          await git.addConfig(`http.${GIT_REMOTE_URL}.extraHeader`, `Authorization: Bearer ${GIT_AUTH_TOKEN}`);
+          
           await git.add(examplePath);
           await git.commit("A-Frame scene update");
           await git.push(GIT_REMOTE_URL, "master", { "--set-upstream": null, "--force": true } as any);
@@ -135,13 +152,17 @@ const server = Bun.serve({
         headers: {
           "Access-Control-Allow-Origin": "*",
           "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type",
+          "Access-Control-Allow-Headers": "Content-Type, Authorization",
         },
       });
     }
 
     return new Response("Not Found", { status: 404 });
   },
-});
+};
 
-console.log(`[${projectName}] ready at ${server.url}`);
+let server: any;
+if (import.meta.main) {
+  server = Bun.serve(serverOptions);
+  console.log(`[${projectName}] ready at ${server.url}`);
+}
