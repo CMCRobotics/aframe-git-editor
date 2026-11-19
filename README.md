@@ -1,6 +1,6 @@
 # A-Frame Git Editor
 
-![A-Frame](https://upload.wikimedia.org/wikipedia/commons/9/92/A-Frame_logo.png)
+![A-Frame](/a-frame.png)
 
 This editor combines A-Frame Inspector, A-Frame Watcher and a git client.
 
