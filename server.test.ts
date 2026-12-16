@@ -2,7 +2,7 @@ import { expect, test, describe, beforeAll, afterAll } from "bun:test";
 import { join } from "node:path";
 import { rm, mkdir, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { serverOptions } from "./server";
+import { serverOptions, commitIdentityConfig } from "./server";
 
 const TEST_PROJECT_DIR = "test-project";
 const TEST_FILE = join(TEST_PROJECT_DIR, "index.html");
@@ -43,5 +43,18 @@ describe("A-Frame Git Editor Server", () => {
     // It might fail because of sync() trying to write to disk or git not being init
     // but the authentication check should pass.
     expect(response.status).not.toBe(401);
+  });
+});
+
+describe("Commit identity", () => {
+  test("sets user name and email when configured", () => {
+    expect(commitIdentityConfig("Brice", "brice@example.org")).toEqual([
+      ["user.name", "Brice"],
+      ["user.email", "brice@example.org"],
+    ]);
+  });
+
+  test("sets nothing when not configured, so git's own identity is used", () => {
+    expect(commitIdentityConfig(undefined, undefined)).toEqual([]);
   });
 });

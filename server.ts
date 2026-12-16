@@ -13,11 +13,23 @@ config();
 
 const port = parseInt(process.env.PORT || "3000");
 
+// Git config entries for the commit author/committer. Empty when nothing is configured,
+// so git falls back to its own identity.
+export function commitIdentityConfig(name: string | undefined, email: string | undefined): [string, string][] {
+  const entries: [string, string][] = [];
+  if (name) entries.push(["user.name", name]);
+  if (email) entries.push(["user.email", email]);
+  return entries;
+}
+
 const PROJECT_DIR = process.env.PROJECT_DIR || "project";
 const GIT_TEMPLATE_REPO = process.env.GIT_TEMPLATE_REPO || "https://github.com/bcopy/my-wonderland";
 const GIT_TEMPLATE_BRANCH = process.env.GIT_TEMPLATE_BRANCH || "aframe-git-editor";
 const GIT_REMOTE_URL = process.env.GIT_REMOTE_URL;
 const GIT_AUTH_TOKEN = process.env.GIT_AUTH_TOKEN;
+// Commit author/committer. Needed when the machine has no global git identity.
+const GIT_USER_NAME = process.env.GIT_USER_NAME;
+const GIT_USER_EMAIL = process.env.GIT_USER_EMAIL;
 const SAVE_AUTH_REQUIRED = (process.env.SAVE_AUTH_REQUIRED || "false") === "true";
 
 // Path resolution: CLI arg > ENV > Default ./index.html
@@ -142,13 +154,19 @@ export const serverOptions = {
         // Commit changes to Git
         if (GIT_REMOTE_URL && GIT_AUTH_TOKEN) {
           const git = simpleGit(PROJECT_DIR);
-          
+          for (const [key, value] of commitIdentityConfig(GIT_USER_NAME, GIT_USER_EMAIL)) {
+            await git.addConfig(key, value);
+          }
+
           // Securely provide token via extraHeader to avoid cleartext in URL
           await git.addConfig(`http.${GIT_REMOTE_URL}.extraHeader`, `Authorization: Bearer ${GIT_AUTH_TOKEN}`);
-          
-          await git.add(examplePath);
+
+          // Stage the whole project, not only the saved file: the first commit must include
+          // the template's assets and components, or the live page will be missing them.
+          await git.add(".");
           await git.commit("A-Frame scene update");
-          await git.push(GIT_REMOTE_URL, "master", { "--set-upstream": null, "--force": true } as any);
+          // Push the current commit to main: the git server publishes its main branch to the live view
+          await git.push(GIT_REMOTE_URL, "HEAD:main", { "--set-upstream": null, "--force": true } as any);
         }
 
         return new Response("OK", { 

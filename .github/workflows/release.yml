@@ -1,0 +1,47 @@
+name: Release
+
+# Builds the Linux x64 (baseline) executable and attaches it to a GitHub Release.
+# Push a version tag to run it, e.g.: git tag v1.0.0 && git push origin v1.0.0
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Test
+        run: bun test
+
+      # Baseline target: runs on x64 CPUs without AVX2, so one binary fits all laptops.
+      - name: Build executable
+        run: |
+          mkdir -p dist
+          bun build server.ts --compile --target=bun-linux-x64-baseline --outfile dist/aframe-git-editor-linux-x64-baseline
+
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum aframe-git-editor-linux-x64-baseline > SHA256SUMS
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            dist/aframe-git-editor-linux-x64-baseline \
+            dist/SHA256SUMS \
+            --title "aframe-git-editor ${GITHUB_REF_NAME}" \
+            --generate-notes
