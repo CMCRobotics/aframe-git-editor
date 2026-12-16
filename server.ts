@@ -7,7 +7,17 @@ import aframeMin from "./node_modules/aframe/dist/aframe-master.min.js" with { t
 import { name as projectName } from "./package.json";
 import { config } from "dotenv";
 import { readdir } from "node:fs/promises";
+import { existsSync, writeFileSync } from "node:fs";
 import path from "path";
+// @ts-ignore
+import envTemplate from "./env.template" with { type: "text" };
+
+// First run with no configuration: start a .env from the commented template.
+const dotEnvPath = path.join(process.cwd(), ".env");
+if (!process.env.GIT_TEMPLATE_REPO && !existsSync(dotEnvPath)) {
+  writeFileSync(dotEnvPath, envTemplate as string);
+  console.log(`Created ${dotEnvPath} from the template. Edit it to configure the editor.`);
+}
 
 config();
 
