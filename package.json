@@ -1,6 +1,6 @@
 {
   "name": "aframe-git-editor",
-  "version": "1.0.0",
+  "version": "0.2.0",
   "description": "Edit A-Frame projects with built-in git support",
   "scripts": {
     "dev": "bun run server.ts",
