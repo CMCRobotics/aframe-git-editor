@@ -8,3 +8,6 @@ test-project/
 repos/
 live/
 test-data/
+
+# Local configuration (may contain tokens)
+.env
