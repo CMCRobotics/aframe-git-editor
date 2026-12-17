@@ -77,17 +77,9 @@ try {
 }
 
 if (!projectDirExists || projectDirIsEmpty) {
-  console.log(`[${projectName}] Project directory ${projectPath} not found or is empty. Exporting template...`);
-  const git = simpleGit();
-  
-  // Export: clone with depth 1
-  await git.clone(GIT_TEMPLATE_REPO, PROJECT_DIR, [
-    "--depth", "1",
-    "--single-branch",
-    "--branch", GIT_TEMPLATE_BRANCH
-  ]);
-  
-  // Remove .git to reinitialize a fresh repository if needed
+  console.log(`[${projectName}] Project directory ${projectPath} not found or is empty. Cloning template...`);
+  await Bun.$`git clone --single-branch --branch ${GIT_TEMPLATE_BRANCH} ${GIT_TEMPLATE_REPO} ${PROJECT_DIR}`;
+  // Remove .git to reinitialize a fresh repository
   await Bun.$`rm -rf ${PROJECT_DIR}/.git`;
 
   // Initialize a fresh repository only if GIT_REMOTE_URL is specified
@@ -98,7 +90,7 @@ if (!projectDirExists || projectDirIsEmpty) {
     await projectGit.addRemote("origin", GIT_REMOTE_URL);
   }
 } else {
-  console.warn(`[${projectName}] Warning: Project directory ${PROJECT_DIR} already exists and is not empty. Skipping git export of template repository.`);
+  console.warn(`[${projectName}] Warning: Project directory ${PROJECT_DIR} already exists and is not empty. Skipping cloning of template repository.`);
 }
 
 console.log(`[${projectName}] Starting A-Frame Bun Watcher on http://localhost:${port}...`);
